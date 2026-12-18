@@ -14,6 +14,10 @@ on:
         required: true
         type: choice
         options: [copter, plane, rover, sub]
+      cxxflags:
+        description: "Extra compiler flags (leave empty unless told otherwise)"
+        required: false
+        default: ""
 
 jobs:
   build:
@@ -38,6 +42,7 @@ jobs:
         shell: C:\cygwin\bin\bash.exe --noprofile --norc -eo pipefail -o igncr '{0}'
         env:
           VEHICLE: ${{ inputs.vehicle }}
+          EXTRA_CXXFLAGS: ${{ inputs.cxxflags }}
         run: |
           export PATH=/usr/local/bin:/usr/bin:/cygdrive/c/Windows/System32
           git config --global --add safe.directory '*'
@@ -45,7 +50,7 @@ jobs:
           ln -sf /usr/bin/python3.9 /usr/bin/python3
           python -m pip install --progress-bar off empy==3.3.4 pexpect future
 
-          python ./waf --color yes --toolchain x86_64-pc-cygwin --board sitl configure 2>&1 | tee build.txt
+          CXXFLAGS="$EXTRA_CXXFLAGS" python ./waf --color yes --toolchain x86_64-pc-cygwin --board sitl configure 2>&1 | tee build.txt
           python ./waf "$VEHICLE" 2>&1 | tee -a build.txt
 
           case "$VEHICLE" in
